@@ -1,0 +1,75 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reaction Pro</title>
+<style>
+body{margin:0;font-family:-apple-system,sans-serif;background:linear-gradient(135deg,#0f172a,#1e293b);color:white}
+.wrap{max-width:900px;margin:auto;padding:20px}
+.card{background:rgba(255,255,255,.08);backdrop-filter:blur(12px);border-radius:24px;padding:20px}
+h1{text-align:center}
+.menu{display:flex;gap:10px;flex-wrap:wrap}
+button{padding:12px 18px;border-radius:12px;border:none;font-weight:700}
+#arena{height:360px;margin-top:15px;border-radius:20px;background:#334155;display:flex;justify-content:center;align-items:center;font-size:30px;font-weight:bold}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+.box{background:rgba(255,255,255,.08);padding:12px;border-radius:14px;text-align:center}
+.target{position:absolute;width:70px;height:70px;border-radius:50%;background:#22c55e}
+</style></head><body>
+<div class="wrap"><div class="card">
+<h1>⚡ Reaction Pro</h1>
+<div class="menu">
+<button onclick="mode='classic'">經典</button>
+<button onclick="mode='gonogo'">Go/No-Go</button>
+<button onclick="mode='vision'">周邊視野</button>
+<button onclick="startGame()">開始</button>
+</div>
+<div id="arena">選擇模式開始</div>
+<div class="stats">
+<div class="box">本次<br><span id="last">--</span></div>
+<div class="box">平均<br><span id="avg">--</span></div>
+<div class="box">最佳<br><span id="best">--</span></div>
+</div></div></div>
+<script>
+let mode='classic',go=0,records=[];
+best.textContent=localStorage.best||'--';
+
+function update(r){
+records.push(r);
+last.textContent=r+'ms';
+avg.textContent=Math.round(records.reduce((a,b)=>a+b,0)/records.length)+'ms';
+let b=Math.min(...records);
+best.textContent=b+'ms';
+localStorage.best=b;
+}
+
+function startGame(){
+arena.style.position='relative';
+arena.innerHTML='等待...';
+arena.style.background='#7f1d1d';
+
+if(mode==='classic'){
+setTimeout(()=>{arena.style.background='#15803d';arena.innerHTML='點擊';go=performance.now();},1000+Math.random()*3000);
+}
+
+if(mode==='gonogo'){
+let good=Math.random()>0.5;
+setTimeout(()=>{arena.dataset.good=good;arena.style.background=good?'#15803d':'#dc2626';arena.innerHTML=good?'點擊':'不要點';go=performance.now();},1000+Math.random()*3000);
+}
+
+if(mode==='vision'){
+setTimeout(()=>{
+arena.innerHTML='';
+let t=document.createElement('div');
+t.className='target';
+t.style.left=(Math.random()*80)+'%';
+t.style.top=(Math.random()*70)+'%';
+arena.appendChild(t);
+go=performance.now();
+t.onclick=(e)=>{e.stopPropagation();update(Math.round(performance.now()-go));arena.innerHTML='命中';};
+},1000);
+}
+}
+
+arena.onclick=()=>{
+if(mode==='vision')return;
+if(mode==='gonogo' && arena.dataset.good==='false'){arena.innerHTML='失敗';return;}
+if(arena.innerHTML==='點擊'){update(Math.round(performance.now()-go));arena.innerHTML='很好';}
+}
+</script></body></html>
